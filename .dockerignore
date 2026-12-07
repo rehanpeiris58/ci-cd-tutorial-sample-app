@@ -1,0 +1,11 @@
+# Deny everything, then allow only what the image needs.
+*
+!requirements.txt
+!requirements-server.txt
+!app
+!migrations
+!bootstrap.py
+!seed.py
+**/__pycache__
+**/*.db
+**/.env*
