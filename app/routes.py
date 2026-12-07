@@ -24,7 +24,7 @@ def version():
 def menu():
     today = Menu.query.first()
     if today:
-        body = {"today_special": today.name}
+        body = {"today_special": today.name, "price": today.price}
         status = 200
     else:
         body = {"error": "Sorry, the service is not available today."}

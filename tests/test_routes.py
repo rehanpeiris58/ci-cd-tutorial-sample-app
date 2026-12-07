@@ -58,7 +58,7 @@ class BasicTests(unittest.TestCase):
 
     def test_menu_item(self):
         test_name = "test"
-        test_item = Menu(name=test_name)
+        test_item = Menu(name=test_name, price=250)
         db.session.add(test_item)
         db.session.commit()
         response = self.app.get('/menu', follow_redirects=True)
@@ -67,6 +67,7 @@ class BasicTests(unittest.TestCase):
         body = json.loads(response.data)
         self.assertTrue('today_special' in body)
         self.assertEqual(body['today_special'], test_name)
+        self.assertEqual(body['price'], 250)
 
 if __name__ == "__main__":
     unittest.main()
