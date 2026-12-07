@@ -1,5 +1,7 @@
 # CD/CI Tutorial Sample Application ⚙
 
+[![CI/CD](https://github.com/rehanpeiris58/ci-cd-tutorial-sample-app/actions/workflows/ci-cd.yml/badge.svg?branch=master)](https://github.com/rehanpeiris58/ci-cd-tutorial-sample-app/actions/workflows/ci-cd.yml)
+
 **NOTE:** This code was written for an
 [article](https://medium.com/rockedscience/docker-ci-cd-pipeline-with-github-actions-6d4cd1731030)
 in the **RockedScience** publication on Medium.
@@ -100,22 +102,14 @@ $ docker build -t ci-cd-tutorial-sample-app:latest .
 $ docker run -d -p 8000:8000 ci-cd-tutorial-sample-app:latest
 ```
 
-## Deploying to Heroku
+## CI/CD and staging
 
-Run:
+Staging: <https://ci-cd-tutorial-sample-app-latest-master.onrender.com> (`/health`, `/version`, `/menu`).
+It runs on Render's free tier, so the first request after an idle period is slow.
 
-```sh
-$ heroku create
-$ git push heroku master
-$ heroku run flask db upgrade
-$ heroku run python seed.py
-$ heroku open
-```
+The pipeline is [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml):
 
-or use the automated deploy feature:
-
-[![Deploy](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy)
-
-For more information about using Python on Heroku, see these Dev Center articles:
-
- - [Python on Heroku](https://devcenter.heroku.com/categories/python)
+1. `test`: lint, database migration and unit tests, on every push and pull request.
+2. `build-image`: build the Docker image and scan it with Trivy. On `master`, push that same image to GHCR.
+3. `deploy-staging` (`master` only): deploy the image to Render by digest, wait for `/version` to report the commit,
+   then run [`scripts/smoke.sh`](scripts/smoke.sh). If that fails after a deploy, redeploy the last good image.
