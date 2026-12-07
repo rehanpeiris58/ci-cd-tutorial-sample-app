@@ -1,20 +1,27 @@
-FROM ubuntu:18.04
+FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 
-RUN apt-get update && \
-    apt-get -y upgrade && \
-    DEBIAN_FRONTEND=noninteractive apt-get install -yq libpq-dev gcc python3.8 python3-pip && \
-    apt-get clean
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    FLASK_APP=bootstrap.py \
+    DATABASE_URL=sqlite:////app/data/app.db
 
-WORKDIR /sample-app
+WORKDIR /app
 
-COPY . /sample-app/
+# Dependencies first, so code-only changes reuse this layer.
+COPY requirements.txt requirements-server.txt ./
+RUN pip install --no-cache-dir -r requirements.txt -r requirements-server.txt
 
-RUN pip3 install -r requirements.txt && \
-    pip3 install -r requirements-server.txt
+# Code stays root-owned (read-only to the app); only data/ is writable.
+COPY app ./app
+COPY migrations ./migrations
+COPY bootstrap.py seed.py ./
+RUN useradd --system --uid 10001 app && install -d -o app /app/data
+USER 10001
 
-ENV LC_ALL="C.UTF-8"
-ENV LANG="C.UTF-8"
+# Declared last: it changes every commit and would invalidate the cache above.
+ARG GIT_SHA=dev
+ENV GIT_SHA=$GIT_SHA
 
-EXPOSE 8000/tcp
-
-CMD ["/bin/sh", "-c", "flask db upgrade && gunicorn app:app -b 0.0.0.0:8000"]
+EXPOSE 8000
+CMD ["sh", "-c", "flask db upgrade && python seed.py && exec gunicorn app:app -b 0.0.0.0:${PORT:-8000} -w 2 --access-logfile -"]
