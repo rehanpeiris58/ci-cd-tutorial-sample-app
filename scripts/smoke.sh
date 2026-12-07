@@ -21,5 +21,5 @@ check() {
 check /health 200 '.status == "ok"'
 check / 200 '.status == "ok"'
 check /version 200 ".commit == \"$sha\""
-check /menu 200 '.today_special == "Baked potatoes"'   # migrations and seed ran
+check /menu 200 '.today_special == "Baked potatoes" and .price == 350'   # migrations and seed ran
 check /no-such-page 404 ''
