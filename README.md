@@ -20,7 +20,7 @@ Also:
 
 ## Requirements
 
- * `Python 3.8`
+ * `Python 3.13`
  * `Pip`
  * `virtualenv`, or `conda`, or `miniconda`
 
@@ -44,7 +44,7 @@ $ pip install -r requirements.txt
 With `conda` or `miniconda`:
 
 ```sh
-$ conda env create -n ci-cd-tutorial-sample-app python=3.8
+$ conda env create -n ci-cd-tutorial-sample-app python=3.13
 $ source activate ci-cd-tutorial-sample-app
 $ pip install -r requirements.txt
 ```
